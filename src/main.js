@@ -1,0 +1,145 @@
+import * as THREE from 'three';
+
+let currentHp = 100;
+let targetName = 'monster-card';
+const attackBtn = document.getElementById('attack-btn');
+
+function createHpSprite(hp) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 64;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+  ctx.fillRect(0, 0, 256, 64);
+  ctx.font = 'bold 36px sans-serif';
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(`HP: ${hp}`, 128, 32);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  const material = new THREE.SpriteMaterial({ map: texture });
+  const sprite = new THREE.Sprite(material);
+  sprite.scale.set(1.2, 0.3, 1);
+  sprite.position.set(0, 1.3, 0);
+  return { sprite, canvas, texture };
+}
+
+const cardTrackingModule = () => {
+  let cardGroup;
+  let hpObj;
+
+  return {
+    name: 'card-tracking',
+    onStart: () => {
+      const { scene, camera, renderer } = XR8.Threejs.xrScene();
+
+      // WebGLエラー（カラースペース・テクスチャ不整合）を防ぐ設定
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.autoClear = false;
+
+      scene.add(new THREE.AmbientLight(0xffffff, 1.0));
+      const dirLight = new THREE.DirectionalLight(0xffffff, 1.0);
+      dirLight.position.set(1, 3, 2);
+      scene.add(dirLight);
+
+      cardGroup = new THREE.Group();
+      cardGroup.visible = false;
+      scene.add(cardGroup);
+
+      const box = new THREE.Mesh(
+        new THREE.BoxGeometry(0.6, 1.0, 0.6),
+        new THREE.MeshStandardMaterial({ color: 0xe74c3c })
+      );
+      box.position.set(0, 0.5, 0);
+      cardGroup.add(box);
+
+      hpObj = createHpSprite(currentHp);
+      cardGroup.add(hpObj.sprite);
+
+      attackBtn.addEventListener('click', () => {
+        currentHp = Math.max(0, currentHp - 20);
+        const ctx = hpObj.canvas.getContext('2d');
+        ctx.clearRect(0, 0, 256, 64);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+        ctx.fillRect(0, 0, 256, 64);
+        ctx.fillText(`HP: ${currentHp}`, 128, 32);
+        hpObj.texture.needsUpdate = true;
+      });
+
+      camera.position.set(0, 2, 2);
+    },
+
+    listeners: [
+      {
+        event: 'reality.imagefound',
+        process: ({ detail }) => {
+          if (detail.name !== 'monster-card') return;
+          cardGroup.visible = true;
+          cardGroup.position.copy(detail.position);
+          cardGroup.quaternion.copy(detail.rotation);
+          cardGroup.scale.set(detail.scale, detail.scale, detail.scale);
+        },
+      },
+      {
+        event: 'reality.imageupdated',
+        process: ({ detail }) => {
+          if (detail.name !== 'monster-card') return;
+          cardGroup.position.copy(detail.position);
+          cardGroup.quaternion.copy(detail.rotation);
+          cardGroup.scale.set(detail.scale, detail.scale, detail.scale);
+        },
+      },
+    ],
+  };
+};
+
+// ★起動処理を関数化
+const onxrloaded = async () => {
+  try {
+    window.THREE = THREE;
+
+    const res = await fetch('./targets/monster-card.json');
+    const targetData = await res.json();
+
+    // ★ここを追加：JSON内の画像パスを実際の配置先（./targets/）に自動修正する
+    const fileName = targetData.imagePath.split('/').pop();
+    targetData.imagePath = `./targets/${fileName}`;
+    console.log('読み込む認識画像パス:', targetData.imagePath);
+
+    targetName = targetData.name;
+
+    XR8.XrController.configure({
+      imageTargetData: [targetData],
+      disableWorldTracking: true, // PCテスト用（スマホ実機では false にする）
+    });
+
+    XR8.addCameraPipelineModules([
+      XR8.GlTextureRenderer.pipelineModule(),
+      XR8.Threejs.pipelineModule(),
+      XR8.XrController.pipelineModule(),
+      cardTrackingModule(),
+    ]);
+
+    const canvas = document.getElementById('camerafeed');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    XR8.run({
+      canvas,
+      webgl2: true,
+      allowedDevices: XR8.XrConfig.device().ANY,
+      cameraConfig: { direction: XR8.XrConfig.camera().FRONT },
+    });
+  } catch (err) {
+    console.error('★起動エラーの詳細:', err);
+  }
+};
+
+
+// ★すでにXR8が読み込み済みなら即実行、まだならイベント待機
+if (window.XR8) {
+  onxrloaded();
+} else {
+  window.addEventListener('xrloaded', onxrloaded);
+}

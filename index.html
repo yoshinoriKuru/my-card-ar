@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Three.js + 8th Wall 最小サンプル</title>
+  <script src="/xr/xr.js" data-preload-chunks="slam"></script>
+</head>
+<body style="margin: 0; overflow: hidden;">
+
+  <button id="attack-btn" style="position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); z-index: 999; padding: 15px 30px; font-size: 18px; font-weight: bold;">
+    攻撃する（HP -20）
+  </button>
+
+  <canvas id="camerafeed"></canvas>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

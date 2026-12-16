@@ -1,0 +1,23 @@
+{
+  "imagePath": "image-targets/monster-card_luminance.jpg",
+  "metadata": null,
+  "name": "monster-card",
+  "type": "PLANAR",
+  "properties": {
+    "left": 0,
+    "top": 0,
+    "width": 864,
+    "height": 1152,
+    "isRotated": false,
+    "originalWidth": 864,
+    "originalHeight": 1152
+  },
+  "resources": {
+    "originalImage": "monster-card_original.jpg",
+    "croppedImage": "monster-card_cropped.jpg",
+    "thumbnailImage": "monster-card_thumbnail.jpg",
+    "luminanceImage": "monster-card_luminance.jpg"
+  },
+  "created": 1797388033869,
+  "updated": 1797388033869
+}
