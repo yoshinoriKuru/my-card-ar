@@ -9,7 +9,7 @@ function createHpSprite(hp) {
   canvas.width = 256;
   canvas.height = 64;
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
   ctx.fillRect(0, 0, 256, 64);
   ctx.font = 'bold 36px sans-serif';
   ctx.fillStyle = '#ffffff';
@@ -21,7 +21,7 @@ function createHpSprite(hp) {
   const material = new THREE.SpriteMaterial({ map: texture });
   const sprite = new THREE.Sprite(material);
   sprite.scale.set(1.2, 0.3, 1);
-  sprite.position.set(0, 1.3, 0);
+  sprite.position.set(0, 0.9, 0);
   return { sprite, canvas, texture };
 }
 
@@ -34,11 +34,11 @@ const cardTrackingModule = () => {
     onStart: () => {
       const { scene, camera, renderer } = XR8.Threejs.xrScene();
 
-      // WebGLエラー（カラースペース・テクスチャ不整合）を防ぐ設定
+      // ★警告対策で入れた設定はそのまま維持
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.autoClear = false;
 
-      scene.add(new THREE.AmbientLight(0xffffff, 1.0));
+      scene.add(new THREE.AmbientLight(0xffffff, 1.2));
       const dirLight = new THREE.DirectionalLight(0xffffff, 1.0);
       dirLight.position.set(1, 3, 2);
       scene.add(dirLight);
@@ -48,10 +48,10 @@ const cardTrackingModule = () => {
       scene.add(cardGroup);
 
       const box = new THREE.Mesh(
-        new THREE.BoxGeometry(0.6, 1.0, 0.6),
+        new THREE.BoxGeometry(0.6, 0.6, 0.6),
         new THREE.MeshStandardMaterial({ color: 0xe74c3c })
       );
-      box.position.set(0, 0.5, 0);
+      box.position.set(0, 0.3, 0);
       cardGroup.add(box);
 
       hpObj = createHpSprite(currentHp);
@@ -61,7 +61,7 @@ const cardTrackingModule = () => {
         currentHp = Math.max(0, currentHp - 20);
         const ctx = hpObj.canvas.getContext('2d');
         ctx.clearRect(0, 0, 256, 64);
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
         ctx.fillRect(0, 0, 256, 64);
         ctx.fillText(`HP: ${currentHp}`, 128, 32);
         hpObj.texture.needsUpdate = true;
@@ -74,7 +74,7 @@ const cardTrackingModule = () => {
       {
         event: 'reality.imagefound',
         process: ({ detail }) => {
-          if (detail.name !== 'monster-card') return;
+          if (detail.name !== targetName) return;
           cardGroup.visible = true;
           cardGroup.position.copy(detail.position);
           cardGroup.quaternion.copy(detail.rotation);
@@ -84,7 +84,7 @@ const cardTrackingModule = () => {
       {
         event: 'reality.imageupdated',
         process: ({ detail }) => {
-          if (detail.name !== 'monster-card') return;
+          if (detail.name !== targetName) return;
           cardGroup.position.copy(detail.position);
           cardGroup.quaternion.copy(detail.rotation);
           cardGroup.scale.set(detail.scale, detail.scale, detail.scale);
@@ -94,7 +94,6 @@ const cardTrackingModule = () => {
   };
 };
 
-// ★起動処理を関数化
 const onxrloaded = async () => {
   try {
     window.THREE = THREE;
@@ -102,16 +101,13 @@ const onxrloaded = async () => {
     const res = await fetch('./targets/monster-card.json');
     const targetData = await res.json();
 
-    // ★ここを追加：JSON内の画像パスを実際の配置先（./targets/）に自動修正する
     const fileName = targetData.imagePath.split('/').pop();
     targetData.imagePath = `./targets/${fileName}`;
-    console.log('読み込む認識画像パス:', targetData.imagePath);
-
     targetName = targetData.name;
 
     XR8.XrController.configure({
       imageTargetData: [targetData],
-      disableWorldTracking: true, // PCテスト用（スマホ実機では false にする）
+      disableWorldTracking: false, // ★スマホ実機用：SLAMを有効化
     });
 
     XR8.addCameraPipelineModules([
@@ -127,17 +123,15 @@ const onxrloaded = async () => {
 
     XR8.run({
       canvas,
-      webgl2: true,
+      webgl2: true, // ★警告対策で入れた設定はそのまま維持
       allowedDevices: XR8.XrConfig.device().ANY,
-      cameraConfig: { direction: XR8.XrConfig.camera().FRONT },
+      // ★PC用のFRONTカメラ指定は削除済み
     });
   } catch (err) {
-    console.error('★起動エラーの詳細:', err);
+    console.error('起動エラー:', err);
   }
 };
 
-
-// ★すでにXR8が読み込み済みなら即実行、まだならイベント待機
 if (window.XR8) {
   onxrloaded();
 } else {
