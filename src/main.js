@@ -66,10 +66,10 @@ const cardTrackingModule = () => {
 
         // 画像の縦横比を保ったまま、高さ1.2のパネルを作成
         const aspect = texture.image.width / texture.image.height;
-        const heigth = 1.2;
-        const width = heigth * aspect;
+        const height = 1.2;
+        const width = height * aspect;
 
-        const geometry = new THREE.PlaneGeometry(width, heigth);
+        const geometry = new THREE.PlaneGeometry(width, height);
         // 裏側から見ても絵が消えないように DoubleSide を指定
         const material = new THREE.MeshBasicMaterial({
           map: texture,
