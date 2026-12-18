@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { texture } from 'three/tsl';
 
 // ★スマホ画面にエラーや進行状況を表示するデバッグ用コード
 // const debugBox = document.createElement('div');
