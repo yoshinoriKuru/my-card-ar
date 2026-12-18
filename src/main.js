@@ -1,19 +1,19 @@
 import * as THREE from 'three';
 
 // ★スマホ画面にエラーや進行状況を表示するデバッグ用コード
-// const debugBox = document.createElement('div');
-// debugBox.style.cssText = 'position:fixed;top:10px;left:10px;z-index:9999;background:rgba(0,0,0,0.8);color:#0f0;padding:8px;font-size:12px;max-width:90%;word-break:break-all;';
-// document.body.appendChild(debugBox);
-// const logScreen = (msg) => { debugBox.innerHTML += msg + '<br>'; };
-// window.onerror = (msg, url, line) => logScreen(`ERR: ${msg} (${line})`);
-// window.onunhandledrejection = (e) => logScreen(`PROMISE ERR: ${e.reason}`);
-// logScreen(window.XR8 ? 'XR8: 読み込みOK' : 'XR8: 未読み込み（xr.jsのパスを確認）');
+const debugBox = document.createElement('div');
+debugBox.style.cssText = 'position:fixed;top:10px;left:10px;z-index:9999;background:rgba(0,0,0,0.8);color:#0f0;padding:8px;font-size:12px;max-width:90%;word-break:break-all;';
+document.body.appendChild(debugBox);
+const logScreen = (msg) => { debugBox.innerHTML += msg + '<br>'; };
+window.onerror = (msg, url, line) => logScreen(`ERR: ${msg} (${line})`);
+window.onunhandledrejection = (e) => logScreen(`PROMISE ERR: ${e.reason}`);
+logScreen(window.XR8 ? 'XR8: 読み込みOK' : 'XR8: 未読み込み（xr.jsのパスを確認）');
 
 
 
 let currentHp = 100;
 let targetName = 'monster-card';
-let carImageUrl = '';               // JSONからカード画像のパスを自動取得
+let cardImageUrl = '';               // JSONからカード画像のパスを自動取得
 const attackBtn = document.getElementById('attack-btn');
 
 // HPテキストを画像化して３D空間に表示する関数
